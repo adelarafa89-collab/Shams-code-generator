@@ -537,6 +537,17 @@ st.markdown(
         background: #f5fbff; margin-bottom: 12px;
     }
     .muted {color: #65717c; font-size: 0.92rem;}
+    div.stButton > button {min-height: 2.55rem;}
+    @media (max-width: 768px) {
+        .block-container {padding: 0.75rem 0.75rem 1.2rem 0.75rem; max-width: 100%;}
+        h1 {font-size: 1.55rem !important;}
+        h2, h3 {font-size: 1.15rem !important;}
+        .result-card, .selected-card {padding: 10px 11px; font-size: 0.92rem;}
+        .muted {font-size: 0.84rem;}
+        div[data-testid="column"] {width: 100% !important; flex: 1 1 100% !important;}
+        img {max-width: 100%; height: auto;}
+        textarea, input {font-size: 16px !important;}
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -550,15 +561,30 @@ if "selected_index" not in st.session_state:
     st.session_state.selected_index = None
 if "generated" not in st.session_state:
     st.session_state.generated = None
+if "search_query" not in st.session_state:
+    st.session_state.search_query = ""
 
 left, right = st.columns([0.92, 1.08], gap="large")
 
 with left:
     st.subheader("Search")
-    query = st.text_input("ابحث بالباركود / رقم الصنف / الاسم الإنجليزي / الاسم العربي", placeholder="مثال: ADOL أو 10100006 أو أسيتيل")
+    search_col, search_btn_col = st.columns([4, 1])
+    with search_col:
+        query_input = st.text_input(
+            "ابحث بالباركود / رقم الصنف / الاسم الإنجليزي / الاسم العربي",
+            value=st.session_state.search_query,
+            placeholder="مثال: ADOL أو 10100006 أو أسيتيل",
+        )
+    with search_btn_col:
+        st.write("")
+        st.write("")
+        if st.button("Search", use_container_width=True):
+            st.session_state.search_query = query_input.strip()
+            st.session_state.selected_index = None
+            st.session_state.generated = None
 
     if st.session_state.selected_index is None:
-        q = query.strip().lower()
+        q = st.session_state.search_query.strip().lower()
         if q:
             mask = (
                 df["barcode"].str.lower().str.contains(q, regex=False)
@@ -696,7 +722,7 @@ with right:
     generated = st.session_state.generated
     if generated:
         st.markdown(f"### {generated['title']}")
-        st.image(generated["img"], use_container_width=False)
+        st.image(generated["img"], use_container_width=True)
         st.text_area("Scanner Raw Text - انسخ هذا النص كما هو", value=generated["raw_text"], height=86)
         st.caption("Raw visible preview:")
         st.code(generated["raw_visible"])
