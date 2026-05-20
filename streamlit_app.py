@@ -640,11 +640,17 @@ with right:
     edited_arabic_name = ""
     show_arabic_name = True
     if item_type == "Medicine":
-        sample = st.text_area(
-            "QR/DataMatrix sample from the same company",
-            placeholder="Scan here. The template and serial style will be detected automatically.",
-            height=84,
-        )
+        sample_col, sample_btn_col = st.columns([4, 1])
+        with sample_col:
+            sample = st.text_area(
+                "QR/DataMatrix sample from the same company",
+                placeholder="Scan here. The template and serial style will be detected automatically.",
+                height=84,
+            )
+        with sample_btn_col:
+            st.write("")
+            st.write("")
+            st.button("Detect", use_container_width=True)
         detected_info = parse_gs1_sample(sample)
         if sample.strip() and detected_info:
             st.success(f"Detected template: {template_label(detected_info['template'])}")
@@ -652,22 +658,47 @@ with right:
         elif sample.strip():
             st.warning("Template was not detected. Auto will be used.")
 
-        batch = st.text_input("Batch Number", placeholder="Example: PT262")
-        expiry = st.text_input("Expiry Date", placeholder="Example: 280228 only as YYMMDD")
+        batch_col, batch_btn_col = st.columns([4, 1])
+        with batch_col:
+            batch = st.text_input("Batch Number", placeholder="Example: PT262")
+        with batch_btn_col:
+            st.write("")
+            st.write("")
+            st.button("Apply", key="apply_batch", use_container_width=True)
+
+        expiry_col, expiry_btn_col = st.columns([4, 1])
+        with expiry_col:
+            expiry = st.text_input("Expiry Date", placeholder="Example: 280228 only as YYMMDD")
+        with expiry_btn_col:
+            st.write("")
+            st.write("")
+            st.button("Apply", key="apply_expiry_medicine", use_container_width=True)
         st.caption("Expiry must be 6 digits only: YYMMDD, for example 280228")
     else:
         label_size_key = st.selectbox("Label size", list(LABEL_SIZES.keys()), index=0)
         show_arabic_name = st.checkbox("Show Arabic name on label", value=True)
-        expiry = st.text_input("Expiry Date on label (optional)", placeholder="Example: 12/2027 or 271231")
+        label_expiry_col, label_expiry_btn_col = st.columns([4, 1])
+        with label_expiry_col:
+            expiry = st.text_input("Expiry Date on label (optional)", placeholder="Example: 12/2027 or 271231")
+        with label_expiry_btn_col:
+            st.write("")
+            st.write("")
+            st.button("Apply", key="apply_expiry_label", use_container_width=True)
         default_arabic = ""
         if st.session_state.selected_index is not None:
             default_arabic = str(df.loc[st.session_state.selected_index]["arabic_name"]).strip()
-        edited_arabic_name = st.text_input(
-            "Arabic name on label",
-            value=default_arabic,
-            disabled=not show_arabic_name,
-            key=f"arabic_edit_{st.session_state.selected_index}",
-        )
+        arabic_col, arabic_btn_col = st.columns([4, 1])
+        with arabic_col:
+            edited_arabic_name = st.text_input(
+                "Arabic name on label",
+                value=default_arabic,
+                disabled=not show_arabic_name,
+                key=f"arabic_edit_{st.session_state.selected_index}",
+            )
+        with arabic_btn_col:
+            st.write("")
+            st.write("")
+            st.button("Apply", key="apply_arabic", disabled=not show_arabic_name, use_container_width=True)
 
     can_generate = st.session_state.selected_index is not None
     if st.button("Generate", type="primary", disabled=not can_generate, use_container_width=True):
